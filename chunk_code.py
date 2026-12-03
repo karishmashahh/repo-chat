@@ -169,3 +169,5 @@ def chunk_document(doc):
         else:
             return chunk_by_lines(doc)
 
+def embed_text(chunk):
+    return f"File: {chunk['path']}\nName: {chunk['name']}\n{chunk['text']}"
