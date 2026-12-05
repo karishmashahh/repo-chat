@@ -10,16 +10,18 @@ import os
 from pathlib import Path
 import subprocess
 
+from helpers import CONFIG
+
 # Folders that are not the project's own code
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "build", "dist"}
 
 # File types worth indexing
 KEEP_EXTENSIONS = {".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".go",
-                   ".cpp", ".c", ".h", ".rs", ".rb", ".php", ".md",
-                   ".json", ".yaml", ".yml", ".toml"}
+                   ".cpp", ".c", ".h", ".rs", ".rb", ".php",
+                   ".json", ".yaml", ".toml",".html"}
 
 # Huge generated files that are useless for Q&A
-SKIP_FILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock"}
+SKIP_FILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock",'package.json'}
 
 
 def find_code_files(repo_path):
@@ -119,4 +121,4 @@ def clone_repo(url):
 # This block runs only when you execute this file directly
 # (python load_repo.py), not when another file imports it.
 if __name__ == "__main__":
-    clone_repo("https://github.com/karpathy/micrograd.git")
+    clone_repo(CONFIG['GIT_URL'])

@@ -1,15 +1,15 @@
 import chromadb
 from my_rag import embed_texts
-from helpers import with_retry
+from helpers import CONFIG, with_retry
 from google import genai
 from google.genai import types
 
 chroma_client = chromadb.PersistentClient(path="./chroma_db")
-collection = chroma_client.get_or_create_collection(name="micrograd")
+collection = chroma_client.get_or_create_collection(name=CONFIG['COLLECTION_NAME'])
 
 client = genai.Client()
 
-MODEL = "gemini-3.5-flash-lite"
+MODEL = "gemini-4-hydrogen"
 
 def retrieve_repo(collection, question, top_k=5):
     # 1. embed the question (shape (1, dimensions)), with retry
@@ -49,7 +49,8 @@ SYSTEM=f"""Answer only from the text under CONTEXT.
     Cite every claim as path:start-end, copied exactly from the labels.
     Never invent file names or line numbers. 
     Use only locations that appear in the context.If the answer isn't in the context, reply with this exact {REFUSAL} phrase.
-    Write each citation as `path:start-end` in backticks, with nothing else inside the backticks. Cite each location once per sentence at most."""
+    Write each citation as `path:start-end` in backticks, with nothing else inside the backticks. Cite each location once per sentence at most.
+    Answer in at most 6 sentences. Cite locations, and don't quote long blocks of code"""
 
 def answer(collection, question):
     """Answer one question from the file.
@@ -68,27 +69,20 @@ def answer(collection, question):
         contents=prompt,
         config=types.GenerateContentConfig(
             system_instruction=SYSTEM,
-            max_output_tokens=500,
+            max_output_tokens=4000,
         ),
     )
     reply = response.text
 
     return reply, retrieved
 
+if __name__ == "__main__":
+    while True:
+        user_input = input("You: ")
 
-while True:
-    user_input = input("You: ")
+        if user_input.strip().lower() == "quit":
+            break  
 
-    if user_input.strip().lower() == "quit":
-        break  
+        reply, retrieved = answer(collection, user_input)
 
-    reply, retrieved = answer(collection, user_input)
-
-    print("Bot:", reply)
-
-    # for score, idx, chunk in retrieved:
-    #     print(f"   used chunk #{idx} (score {score:.3f})")
-
-# if __name__ == "__main__":
-#     q = "where is backward propagation implemented?"
-#     print(build_prompt(q, retrieve_repo(collection, q)))
+        print("Bot:", reply)

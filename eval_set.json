@@ -1,0 +1,132 @@
+[
+  {
+    "question": "how does mount in lib/elmish.js initialize state from localStorage and render the app?",
+    "path": "lib/elmish.js",
+    "start": 1,
+    "end": 60,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does empty remove all child DOM nodes from a parent element?",
+    "path": "lib/elmish.js",
+    "start": 10,
+    "end": 30,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does update in lib/todo-app.js add a new todo item?",
+    "path": "lib/todo-app.js",
+    "start": 15,
+    "end": 45,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does update handle toggling and deleting a todo item?",
+    "path": "lib/todo-app.js",
+    "start": 45,
+    "end": 95,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does update handle editing and saving a todo item's title?",
+    "path": "lib/todo-app.js",
+    "start": 95,
+    "end": 145,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does view in lib/todo-app.js render a single todo item?",
+    "path": "lib/todo-app.js",
+    "start": 150,
+    "end": 220,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does view render the footer with item count and filter links?",
+    "path": "lib/todo-app.js",
+    "start": 225,
+    "end": 300,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does subscriptions listen for hashchange events to filter todos?",
+    "path": "lib/todo-app.js",
+    "start": 305,
+    "end": 380,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does lib/server.js serve static files and determine content types?",
+    "path": "lib/server.js",
+    "start": 1,
+    "end": 55,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does test/todo-app.test.js test adding and toggling todo items?",
+    "path": "test/todo-app.test.js",
+    "start": 1,
+    "end": 60,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does the browser remember tasks across page refreshes?",
+    "path": "lib/elmish.js",
+    "start": 24,
+    "end": 47,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does user interaction in the UI trigger a state transition and screen redraw?",
+    "regions": [
+      { "path": "lib/elmish.js", "start": 24, "end": 47 },
+      { "path": "lib/todo-app.js", "start": 20, "end": 110 },
+      { "path": "lib/todo-app.js", "start": 314, "end": 335 }
+    ],
+    "repo": "to-do"
+  },
+  {
+    "question": "how is the initial web page connected to the JavaScript application entry point?",
+    "path": "index.html",
+    "start": 1,
+    "end": 34,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does changing the URL fragment after the # symbol control which tasks are visible?",
+    "regions": [
+      { "path": "lib/todo-app.js", "start": 102, "end": 105 },
+      { "path": "lib/todo-app.js", "start": 180, "end": 189 },
+      { "path": "lib/todo-app.js", "start": 337, "end": 339 }
+    ],
+    "repo": "to-do"
+  },
+  {
+    "question": "how do the automated unit tests simulate browser DOM elements in Node.js without a real browser?",
+    "path": "test/elmish.test.js",
+    "start": 1,
+    "end": 60,
+    "repo": "to-do"
+  },
+  {
+    "question": "how is the Elm-style runtime architecture verified independently from the task list features?",
+    "path": "test/elmish.test.js",
+    "start": 301,
+    "end": 360,
+    "repo": "to-do"
+  },
+  {
+    "question": "how does this todo app connect to a PostgreSQL or MongoDB database?",
+    "path": null,
+    "start": null,
+    "end": null,
+    "repo": "to-do"
+  },
+  {
+    "question": "does this application use React or Redux?",
+    "path": null,
+    "start": null,
+    "end": null,
+    "repo": "to-do"
+  }
+]

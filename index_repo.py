@@ -8,7 +8,7 @@ import chromadb
 # chunk_document splits a file into chunks. embed_text builds the string
 # that gets embedded for one chunk (a "File: / Name:" header plus the code).
 from chunk_code import chunk_document, embed_text
-from helpers import with_retry
+from helpers import CONFIG, with_retry
 
 # load_files returns the repo's files as {"path", "text", "lines"} dictionaries
 from load_repo import load_files
@@ -24,11 +24,10 @@ BATCH = 50
 client = chromadb.PersistentClient(path="./chroma_db")
 
 # One collection per repo, so chunks from different repos don't mix
-collection = client.get_or_create_collection(name="micrograd")
-
+collection = client.get_or_create_collection(name=CONFIG['COLLECTION_NAME'])
+print(collection.count())
 # Chunking makes no API calls, so it runs on every start
-docs=load_files('./repos/micrograd')
-
+docs=load_files(CONFIG['REPO_PATH'])
 # extend adds the chunks one by one. append would add each file's whole
 # list as a single item, giving a list of lists.
 chunks=[]

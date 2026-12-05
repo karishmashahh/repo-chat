@@ -12,6 +12,7 @@
 
 import ast
 from pathlib import Path
+from helpers import LANGUAGE_BY_SUFFIX
 
 # A class longer than this many lines is split into one chunk per method.
 # Shorter classes stay whole. This is a guess to tune in Week 5.
@@ -19,6 +20,9 @@ CLASS_MAX_LINES = 60
 
 # Chunks longer than this get a printed warning, since huge chunks embed poorly
 WARN_LINES = 150
+
+SPLITTER_CHUNK_SIZE = 1500
+SPLITTER_OVERLAP = 100
 
 
 def get_lines(text, start, end):
@@ -163,11 +167,46 @@ def chunk_python(doc):
     chunks.sort(key=lambda c: c["start_line"])
     return chunks
 
-def chunk_document(doc):
-        if Path(doc["path"]).suffix.lower()=='.py':
-            return chunk_python(doc)
-        else:
+def chunk_with_splitter(doc, language_name):
+    """Split a file at language-aware boundaries and return chunks with
+    exact line numbers."""
+    # Imported here so the rest of the file works without the package
+    from langchain_text_splitters import Language, RecursiveCharacterTextSplitter
+
+    splitter = RecursiveCharacterTextSplitter.from_language(
+        language=Language[language_name],
+        chunk_size=SPLITTER_CHUNK_SIZE,
+        chunk_overlap=SPLITTER_OVERLAP,
+        add_start_index=True,    # stores each piece's character offset in the metadata
+    )
+    pieces = splitter.create_documents([doc["text"]])
+
+    chunks = []
+    for p in pieces:
+        start_index = p.metadata["start_index"]
+        if start_index < 0:
+            # The offset could not be located, so fall back for the whole file
             return chunk_by_lines(doc)
+
+        # Number of newlines before the offset, plus one, is the 1-based line
+        start_line = doc["text"].count("\n", 0, start_index) + 1
+        # The piece is whitespace-stripped, so its newlines tell how many lines it spans
+        end_line = start_line + p.page_content.count("\n")
+
+        # make_chunk cuts whole lines from the original text with get_lines
+        chunks.append(make_chunk(doc, f"lines {start_line}-{end_line}",
+                                 "code", start_line, end_line))
+    return chunks
+
+def chunk_document(doc):
+    suffix = Path(doc["path"]).suffix.lower()
+    if suffix == ".py":
+        return chunk_python(doc)
+    if suffix in LANGUAGE_BY_SUFFIX:
+        return chunk_with_splitter(doc, LANGUAGE_BY_SUFFIX[suffix])
+    return chunk_by_lines(doc)
 
 def embed_text(chunk):
     return f"File: {chunk['path']}\nName: {chunk['name']}\n{chunk['text']}"
+
+    

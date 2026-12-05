@@ -1,10 +1,58 @@
 from pathlib import Path
 import time
 
+CONFIG={
+  "COLLECTION_NAME": "to-do",
+  "REPO_PATH": "./repos/to-do",
+  "GIT_URL": "https://github.com/dwyl/javascript-todo-list-tutorial"
+}
+
+LANGUAGE_BY_SUFFIX = {
+    # C / C++
+    ".c": "C", ".h": "C",
+    ".cpp": "CPP", ".cc": "CPP", ".cxx": "CPP", ".hpp": "CPP", ".hh": "CPP", ".hxx": "CPP",
+
+    # C# / Visual Basic 6
+    ".cs": "CSHARP",
+    ".bas": "VISUALBASIC6", ".cls": "VISUALBASIC6", ".frm": "VISUALBASIC6", ".vbp": "VISUALBASIC6",
+
+    # JVM Languages
+    ".java": "JAVA",
+    ".kt": "KOTLIN", ".kts": "KOTLIN",
+    ".scala": "SCALA", ".sc": "SCALA",
+
+    # Web / JS / TS / HTML / PHP
+    ".js": "JS", ".jsx": "JS", ".mjs": "JS", ".cjs": "JS",
+    ".ts": "TS", ".tsx": "TS", ".mts": "TS", ".cts": "TS",
+    ".html": "HTML", ".htm": "HTML",
+    ".php": "PHP", ".phtml": "PHP",
+
+    # Systems / Functional / Scripting
+    ".go": "GO",
+    ".rs": "RUST",
+    ".swift": "SWIFT",
+    ".py": "PYTHON", ".pyw": "PYTHON",
+    ".rb": "RUBY", ".rake": "RUBY",
+    ".lua": "LUA",
+    ".pl": "PERL", ".pm": "PERL",
+    ".hs": "HASKELL", ".lhs": "HASKELL",
+    ".ex": "ELIXIR", ".exs": "ELIXIR",
+    ".r": "R", ".R": "R",
+    ".ps1": "POWERSHELL", ".psm1": "POWERSHELL", ".psd1": "POWERSHELL",
+
+    # Data / Docs / Smart Contracts / Legacy
+    ".proto": "PROTO",
+    ".md": "MARKDOWN", ".markdown": "MARKDOWN",
+    ".rst": "RST",
+    ".tex": "LATEX", ".ltx": "LATEX",
+    ".sol": "SOL",
+    ".cob": "COBOL", ".cbl": "COBOL", ".cpy": "COBOL",
+}
+
 def count_lines(file):
     return len(file.read_text().splitlines())
 
-def with_retry(fn, *args, retries=5, **kwargs):
+def with_retry(fn, *args, retries=6, **kwargs):
     """Call fn(*args, **kwargs), and retry if the server says it is
     rate limited (429) or busy (503). Any other error is raised at once.
 
