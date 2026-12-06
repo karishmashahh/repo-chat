@@ -12,7 +12,7 @@
 
 import ast
 from pathlib import Path
-from helpers import LANGUAGE_BY_SUFFIX
+from config import LANGUAGE_BY_SUFFIX
 
 # A class longer than this many lines is split into one chunk per method.
 # Shorter classes stay whole. This is a guess to tune in Week 5.

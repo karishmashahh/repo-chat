@@ -7,7 +7,7 @@
 # ============================================================
 
 import json
-import chromadb
+from clients import get_chroma_client
 
 # retrieve_repo comes from repo_chat.py. That file must keep its question
 # loop under `if __name__ == "__main__":`, otherwise importing it would
@@ -42,7 +42,7 @@ def main():
     with open("eval_set.json", encoding="utf-8") as f:
         items = json.load(f)
 
-    client = chromadb.PersistentClient(path="./chroma_db")
+    client = get_chroma_client()
     collections = {}   # one open collection per repo name
 
     ranks = []         # rank of the first hit for each scored question

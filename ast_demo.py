@@ -16,7 +16,8 @@ class Dog:
 '''
 
 tree = ast.parse(source)
-for node in tree.body:
-    print(type(node).__name__, getattr(node, "name", None), node.lineno, node.end_lineno)
+if __name__ == "__main__":
+    for node in tree.body:
+        print(type(node).__name__, getattr(node, "name", None), node.lineno, node.end_lineno)
 
 # print(get_lines(source, 8, 11))

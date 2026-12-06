@@ -1,72 +1,73 @@
 # ============================================================
-# index_repo.py: chunk a cloned repo, embed the chunks, and store
-# them in Chroma so the chatbot can search them later
+# index_repo.py: chunk a repo, embed the chunks, store them in Chroma
 # ============================================================
 
-import chromadb
+import sys
+import time
 
-# chunk_document splits a file into chunks. embed_text builds the string
-# that gets embedded for one chunk (a "File: / Name:" header plus the code).
 from chunk_code import chunk_document, embed_text
-from helpers import CONFIG, with_retry
-
-# load_files returns the repo's files as {"path", "text", "lines"} dictionaries
+from clients import get_chroma_client
+from config import MAX_CHUNKS
+from helpers import safe_name, with_retry
 from load_repo import load_files
-
-# embed_texts turns a list of strings into a NumPy array of vectors
 from my_rag import embed_texts
 
-# Number of chunks embedded per API call. One huge call can be rejected,
-# so the work is split into batches.
-BATCH = 50
+# Chunks embedded per API call. Kept small because of free-tier rate limits.
+BATCH = 20
 
-# PersistentClient saves the database in ./chroma_db, so it survives restarts
-client = chromadb.PersistentClient(path="./chroma_db")
 
-# One collection per repo, so chunks from different repos don't mix
-collection = client.get_or_create_collection(name=CONFIG['COLLECTION_NAME'])
-print(collection.count())
-# Chunking makes no API calls, so it runs on every start
-docs=load_files(CONFIG['REPO_PATH'])
-# extend adds the chunks one by one. append would add each file's whole
-# list as a single item, giving a list of lists.
-chunks=[]
-for doc in docs:
-    chunks.extend(chunk_document(doc))
+def index_repo(repo_path, collection_name, max_chunks=MAX_CHUNKS, progress=None):
+    """Index the repo in repo_path and return its Chroma collection.
 
-# Embed and store only if the stored count differs from the chunk count.
-# After a complete run the counts match and this is skipped, so no
-# embedding calls are made. After a run that crashed halfway, fewer chunks
-# are stored, so the next run does the work again. That is safe because
-# upsert replaces items that already exist.
-if collection.count() != len(chunks):
-    # Step through the chunks BATCH at a time: 0, 50, 100, ...
-    for i in range(0, len(chunks), BATCH):
-        batch = chunks[i : i + BATCH]
+    progress, if given, is called as progress(done, total) after each batch.
+    Raises ValueError for repos over max_chunks, before any embedding calls."""
+    docs = load_files(repo_path)
+    chunks = []
+    for doc in docs:
+        chunks.extend(chunk_document(doc))
 
-        # One vector per chunk. Each chunk is turned into its
-        # header-plus-code string first, and the header helps questions
-        # match by file and function name.
-        vectors = with_retry(embed_texts, [embed_text(c) for c in batch])
+    # Refuse big repos before spending any embedding quota
+    if len(chunks) > max_chunks:
+        raise ValueError(f"Repo has {len(chunks)} chunks; the limit is {max_chunks}")
+    if not chunks:
+        raise ValueError("No indexable files found")
 
-        # upsert inserts new items and replaces items with the same id
-        collection.upsert(
-            # A unique id per chunk, like "micrograd/engine.py:25-40"
-            ids=[f"{c['path']}:{c['start_line']}-{c['end_line']}" for c in batch],
+    # A unique id per chunk, like "micrograd/engine.py:54-70"
+    ids = [f"{c['path']}:{c['start_line']}-{c['end_line']}" for c in chunks]
+    if len(set(ids)) != len(ids):
+        raise ValueError("Duplicate chunk ids")
 
-            # The plain code, stored so search results can return it.
-            # The vectors above came from the header-plus-code string,
-            # but the stored text is the code alone.
-            documents=[c["text"] for c in batch],
+    collection = get_chroma_client().get_or_create_collection(
+        name=safe_name(collection_name))
 
-            # Chroma expects plain Python lists, not a NumPy array
-            embeddings=vectors.tolist(),
+    # Index only when the stored count differs. A run that failed halfway
+    # leaves fewer items, so the next run finishes the job. upsert replaces
+    # items with the same id, so repeating work is safe.
+    if collection.count() != len(chunks):
+        for i in range(0, len(chunks), BATCH):
+            batch = chunks[i : i + BATCH]
 
-            # Facts stored next to each chunk, used later to build
-            # citations like path:start_line-end_line
-            metadatas=[{"path": c["path"], "name": c["name"], "kind": c["kind"],
-                        "start_line": c["start_line"], "end_line": c["end_line"]}
-                    for c in batch],
-        )
-        # Progress, for example "indexed 100/230"
-        print(f"indexed {min(i + BATCH, len(chunks))}/{len(chunks)}")
+            # Embed the header-plus-code string of each chunk
+            vectors = with_retry(embed_texts, [embed_text(c) for c in batch])
+
+            collection.upsert(
+                ids=ids[i : i + BATCH],
+                documents=[c["text"] for c in batch],    # plain code, shown in answers
+                embeddings=vectors.tolist(),
+                metadatas=[{"path": c["path"], "name": c["name"], "kind": c["kind"],
+                            "start_line": c["start_line"], "end_line": c["end_line"]}
+                           for c in batch],
+            )
+            if progress:
+                progress(min(i + BATCH, len(chunks)), len(chunks))
+            time.sleep(1)    # pause between batches to stay under rate limits
+    return collection
+
+
+if __name__ == "__main__":
+    # Usage: python index_repo.py ./repos/micrograd micrograd
+    path = sys.argv[1] if len(sys.argv) > 1 else "./repos/micrograd"
+    name = sys.argv[2] if len(sys.argv) > 2 else "micrograd"
+    col = index_repo(path, name,
+                     progress=lambda done, total: print(f"indexed {done}/{total}"))
+    print("stored:", col.count())

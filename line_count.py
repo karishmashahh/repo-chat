@@ -1,5 +1,7 @@
 from pathlib import Path
-from helpers import count_lines
+
+def count_lines(file):
+    return len(file.read_text().splitlines())
 
 folder="."
 
